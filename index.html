@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Math Quiz — Calculator </title>
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root{--pad-gap:8px}
+    body{background:linear-gradient(135deg,#eef2ff,#fff);min-height:100vh;display:flex;align-items:center}
+    .quiz-card{max-width:920px;margin:auto}
+    .screen{height:92px;background:#0b1220;color:#fff;border-radius:.5rem;padding:12px;font-family:monospace}
+    .question-text{font-size:1.25rem;opacity:.95}
+    .answer-input{font-size:1.9rem;font-weight:600}
+    .keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--pad-gap)}
+    .btn-key{height:64px;font-size:1.2rem}
+    .small-muted{font-size:.85rem;color:#6c757d}
+    @media (max-width:576px){.screen{height:120px}.btn-key{height:56px}}
+  </style>
+</head>
+<body>
+  <div class="container quiz-card">
+    <div class="card shadow-lg">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-start mb-3">
+          <div>
+            <h4 class="mb-1">Math Quiz — Calculator </h4>
+            <div class="small-muted">Practice arithmetic using a calculator-like interface</div>
+          </div>
+          <div class="text-end">
+            <div>Score: <span id="score">0</span></div>
+            <div class="small-muted">Answered: <span id="answered">0</span> / <span id="totalToAsk">10</span></div>
+          </div>
+        </div>
+
+        <div class="row g-3">
+          <div class="col-md-7">
+            <div class="screen mb-3 d-flex flex-column justify-content-between">
+              <div class="d-flex justify-content-between align-items-start">
+                <div class="question-text" id="question">Press Start to begin</div>
+                <div class="small-muted">Difficulty: <span id="currentDiff">Medium</span></div>
+              </div>
+              <div class="d-flex justify-content-between align-items-end">
+                <div class="answer-input" id="answerDisplay">0</div>
+                <div class="small-muted text-end">Time left: <span id="timer">--</span></div>
+              </div>
+            </div>
+
+            <div class="keypad mb-3">
+              <!-- Row 1 -->
+              <button class="btn btn-outline-dark btn-key" data-key="7">7</button>
+              <button class="btn btn-outline-dark btn-key" data-key="8">8</button>
+              <button class="btn btn-outline-dark btn-key" data-key="9">9</button>
+              <button class="btn btn-danger btn-key" id="del">DEL</button>
+
+              <!-- Row 2 -->
+              <button class="btn btn-outline-dark btn-key" data-key="4">4</button>
+              <button class="btn btn-outline-dark btn-key" data-key="5">5</button>
+              <button class="btn btn-outline-dark btn-key" data-key="6">6</button>
+              <button class="btn btn-warning btn-key" id="clear">C</button>
+
+              <!-- Row 3 -->
+              <button class="btn btn-outline-dark btn-key" data-key="1">1</button>
+              <button class="btn btn-outline-dark btn-key" data-key="2">2</button>
+              <button class="btn btn-outline-dark btn-key" data-key="3">3</button>
+              <button class="btn btn-success btn-key" id="submit">=</button>
+
+              <!-- Row 4 -->
+              <button class="btn btn-outline-dark btn-key" data-key="0">0</button>
+              <button class="btn btn-outline-dark btn-key" data-key=".">.</button>
+              <button class="btn btn-outline-dark btn-key" id="neg">+/-</button>
+              <button class="btn btn-outline-primary btn-key" id="next">Next ▶</button>
+            </div>
+
+            <div class="d-flex gap-2">
+              <button class="btn btn-primary" id="startBtn">Start Quiz</button>
+              <button class="btn btn-outline-secondary" id="pauseBtn">Pause</button>
+              <button class="btn btn-outline-secondary" id="resetBtn">Reset</button>
+            </div>
+
+          </div>
+
+          <div class="col-md-5">
+            <div class="mb-3">
+              <label class="form-label">Settings</label>
+              <div class="d-grid gap-2">
+                <div class="input-group">
+                  <label class="input-group-text">Difficulty</label>
+                  <select class="form-select" id="difficulty">
+                    <option value="easy">Easy</option>
+                    <option value="medium" selected>Medium</option>
+                    <option value="hard">Hard</option>
+                  </select>
+                </div>
+
+                <div class="input-group">
+                  <label class="input-group-text">Operations</label>
+                  <div class="form-check ms-2">
+                    <input class="form-check-input" type="checkbox" value="add" id="opAdd" checked>
+                    <label class="form-check-label" for="opAdd">+</label>
+                  </div>
+                  <div class="form-check ms-2">
+                    <input class="form-check-input" type="checkbox" value="sub" id="opSub" checked>
+                    <label class="form-check-label" for="opSub">−</label>
+                  </div>
+                  <div class="form-check ms-2">
+                    <input class="form-check-input" type="checkbox" value="mul" id="opMul" checked>
+                    <label class="form-check-label" for="opMul">×</label>
+                  </div>
+                  <div class="form-check ms-2">
+                    <input class="form-check-input" type="checkbox" value="div" id="opDiv">
+                    <label class="form-check-label" for="opDiv">÷</label>
+                  </div>
+                </div>
+
+                <div class="input-group">
+                  <label class="input-group-text">Number of Questions</label>
+                  <input type="number" id="numQuestions" class="form-control" min="1" max="50" value="10">
+                </div>
+
+                <div class="input-group">
+                  <label class="input-group-text">Time per Question (sec)</label>
+                  <input type="number" id="timePerQuestion" class="form-control" min="5" max="300" value="20">
+                </div>
+
+                <div class="small-muted mt-2">Tip: Use the keypad to type your answer, then press <strong>=</strong> to submit.</div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-body">
+                <h6>Progress</h6>
+                <div class="progress mb-2" style="height:18px">
+                  <div class="progress-bar" id="progBar" role="progressbar" style="width:0%">0%</div>
+                </div>
+                <div class="small-muted">Correct: <span id="correctCount">0</span>  •  Wrong: <span id="wrongCount">0</span></div>
+              </div>
+            </div>
+
+            <div class="mt-3 small-muted">
+              <strong>Features</strong>
+              <ul>
+                <li>Calculator-style keypad for input</li>
+                <li>Choose operations, difficulty and time</li>
+                <li>Score tracking and progress bar</li>
+              </ul>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <footer class="text-center mt-3 small-muted">Made with <code> Naveen</code> @2025 copyright</footer>
+  </div>
+
+  <!-- Bootstrap JS + Popper -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // State
+    const state = {
+      score:0, answered:0, total:10, correct:0, wrong:0,
+      currentAnswer:'0', currentQuestion:null, timerId:null, timeLeft:0, running:false
+    };
+
+    // Elements
+    const questionEl = document.getElementById('question');
+    const answerDisplay = document.getElementById('answerDisplay');
+    const scoreEl = document.getElementById('score');
+    const answeredEl = document.getElementById('answered');
+    const totalToAskEl = document.getElementById('totalToAsk');
+    const timerEl = document.getElementById('timer');
+    const progBar = document.getElementById('progBar');
+    const correctCount = document.getElementById('correctCount');
+    const wrongCount = document.getElementById('wrongCount');
+    const currentDiff = document.getElementById('currentDiff');
+
+    // Controls
+    const startBtn = document.getElementById('startBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const nextBtn = document.getElementById('next');
+    const submitBtn = document.getElementById('submit');
+    const clearBtn = document.getElementById('clear');
+    const delBtn = document.getElementById('del');
+    const negBtn = document.getElementById('neg');
+
+    // Settings
+    const difficulty = document.getElementById('difficulty');
+    const timePerQuestion = document.getElementById('timePerQuestion');
+    const numQuestions = document.getElementById('numQuestions');
+
+    // Keypad
+    document.querySelectorAll('.btn-key[data-key]').forEach(btn=>{
+      btn.addEventListener('click', ()=>{pressKey(btn.dataset.key)});
+    });
+    delBtn.addEventListener('click',delDigit);
+    clearBtn.addEventListener('click',clearInput);
+    negBtn.addEventListener('click',toggleNeg);
+    submitBtn.addEventListener('click',submitAnswer);
+    nextBtn.addEventListener('click',nextQuestion);
+
+    startBtn.addEventListener('click',startQuiz);
+    pauseBtn.addEventListener('click',pauseQuiz);
+    resetBtn.addEventListener('click',resetQuiz);
+
+    // init
+    totalToAskEl.textContent = state.total;
+    answeredEl.textContent = state.answered;
+    updateDisplay();
+
+    function pressKey(k){
+      if(!state.running) return;
+      if(state.currentAnswer === '0' && k !== '.') state.currentAnswer = k;
+      else state.currentAnswer += k;
+      updateDisplay();
+    }
+
+    function delDigit(){
+      if(!state.running) return;
+      if(state.currentAnswer.length <=1) state.currentAnswer='0'; else state.currentAnswer = state.currentAnswer.slice(0,-1);
+      updateDisplay();
+    }
+    function clearInput(){ if(!state.running) return; state.currentAnswer='0'; updateDisplay(); }
+    function toggleNeg(){ if(!state.running) return; if(state.currentAnswer.startsWith('-')) state.currentAnswer=state.currentAnswer.slice(1); else state.currentAnswer='-'+state.currentAnswer; updateDisplay(); }
+
+    function updateDisplay(){ answerDisplay.textContent = state.currentAnswer; scoreEl.textContent = state.score; answeredEl.textContent = state.answered; progBar.style.width = Math.round((state.answered/state.total)*100)+'%'; progBar.textContent = Math.round((state.answered/state.total)*100)+'%'; correctCount.textContent = state.correct; wrongCount.textContent = state.wrong; currentDiff.textContent = difficulty.value.charAt(0).toUpperCase()+difficulty.value.slice(1); }
+
+    function startQuiz(){
+      if(state.running) return;
+      // apply settings
+      state.total = parseInt(numQuestions.value,10) || 10;
+      state.timePerQ = Math.max(5, parseInt(timePerQuestion.value,10)||20);
+      state.answered = 0; state.score = 0; state.correct=0; state.wrong=0;
+      state.running = true; state.currentAnswer='0';
+      totalToAskEl.textContent = state.total;
+      nextQuestion();
+      updateDisplay();
+    }
+
+    function pauseQuiz(){
+      if(!state.running) return;
+      state.running = false;
+      clearInterval(state.timerId);
+      timerEl.textContent = '--';
+      startBtn.textContent = 'Resume Quiz';
+    }
+
+    function resetQuiz(){
+      clearInterval(state.timerId);
+      state.running=false; state.currentAnswer='0'; state.currentQuestion=null;
+      state.answered=0; state.score=0; state.correct=0; state.wrong=0; state.timeLeft=0;
+      totalToAskEl.textContent = parseInt(numQuestions.value,10)||10;
+      updateDisplay(); questionEl.textContent = 'Press Start to begin'; timerEl.textContent='--'; startBtn.textContent='Start Quiz';
+    }
+
+    function nextQuestion(){
+      if(!state.running) return;
+      if(state.answered >= state.total){ finishQuiz(); return; }
+      // generate question
+      state.currentQuestion = generateQuestion();
+      questionEl.textContent = state.currentQuestion.text;
+      state.currentAnswer='0';
+      state.timeLeft = state.timePerQ;
+      timerEl.textContent = state.timeLeft+'s';
+      clearInterval(state.timerId);
+      state.timerId = setInterval(()=>{
+        state.timeLeft--;
+        timerEl.textContent = state.timeLeft+'s';
+        if(state.timeLeft<=0){ clearInterval(state.timerId); handleTimeout(); }
+      },1000);
+      updateDisplay();
+    }
+
+    function submitAnswer(){
+      if(!state.running || !state.currentQuestion) return;
+      clearInterval(state.timerId);
+      const userVal = parseFloat(state.currentAnswer);
+      const correctVal = state.currentQuestion.answer;
+      const correct = nearlyEqual(userVal, correctVal);
+      state.answered++;
+      if(correct){ state.score += 10; state.correct++; flashResult(true); }
+      else { state.score -= 2; state.wrong++; flashResult(false); }
+      updateDisplay();
+      // small delay then next
+      setTimeout(()=>{
+        if(state.answered >= state.total) finishQuiz(); else nextQuestion();
+      },700);
+    }
+
+    function handleTimeout(){
+      state.answered++; state.wrong++; state.score -= 1; flashResult(false);
+      updateDisplay();
+      setTimeout(()=>{ if(state.answered >= state.total) finishQuiz(); else nextQuestion(); },700);
+    }
+
+    function nearlyEqual(a,b){
+      return Math.abs(a-b) < 0.0001;
+    }
+
+    function finishQuiz(){
+      clearInterval(state.timerId);
+      state.running=false;
+      questionEl.textContent = 'Quiz Finished — Score: '+state.score;
+      timerEl.textContent='--'; startBtn.textContent='Start Again';
+    }
+
+    function flashResult(ok){
+      const old = questionEl.style.background;
+      questionEl.style.transition='background 0.2s';
+      questionEl.style.background = ok? 'rgba(16,185,129,0.12)':'rgba(239,68,68,0.08)';
+      setTimeout(()=>{ questionEl.style.background = old; },500);
+    }
+
+    // Question generation
+    function generateQuestion(){
+      const ops = [];
+      if(document.getElementById('opAdd').checked) ops.push('+');
+      if(document.getElementById('opSub').checked) ops.push('-');
+      if(document.getElementById('opMul').checked) ops.push('*');
+      if(document.getElementById('opDiv').checked) ops.push('/');
+      if(ops.length===0) ops.push('+');
+
+      const diff = difficulty.value;
+      let a,b,op, text, ans;
+
+      if(diff==='easy'){
+        a = randInt(1,12);
+        b = randInt(1,12);
+      } else if(diff==='medium'){
+        a = randInt(5,50);
+        b = randInt(2,20);
+      } else {
+        a = randInt(10,200);
+        b = randInt(2,100);
+      }
+      op = ops[randInt(0,ops.length-1)];
+
+      // for division, make divisible or round
+      if(op === '/'){
+        // make a multiple of b for integer result sometimes
+        if(Math.random() < 0.6) {
+          const factor = randInt(1, (diff==='hard'?12:6));
+          b = Math.max(1,b);
+          a = b * factor;
+        }
+      }
+
+      switch(op){
+        case '+': ans = a + b; text = `${a} + ${b}`; break;
+        case '-': ans = a - b; text = `${a} - ${b}`; break;
+        case '*': ans = a * b; text = `${a} × ${b}`; break;
+        case '/': ans = parseFloat((a / b).toFixed(4)); text = `${a} ÷ ${b}`; break;
+      }
+
+      return {text, answer:ans, op, a, b};
+    }
+
+    function randInt(min,max){ return Math.floor(Math.random()*(max-min+1))+min; }
+
+    // keyboard support
+    window.addEventListener('keydown', (e)=>{
+      if(e.key >= '0' && e.key <= '9') pressKey(e.key);
+      if(e.key === '.') pressKey('.');
+      if(e.key === 'Enter') submitAnswer();
+      if(e.key === 'Backspace') delDigit();
+      if(e.key === 'c' || e.key === 'C') clearInput();
+      if(e.key === 'n' || e.key === 'N') nextQuestion();
+    });
+
+  </script>
+</body>
+</html>
